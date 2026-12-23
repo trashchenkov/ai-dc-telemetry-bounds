@@ -71,13 +71,36 @@ def lpf_matrix(N: int, dt: float, tau: float) -> np.ndarray:
     return H
 
 
+def exact_zoh_sc_inv_matrix(
+    N: int, dt: float, tau_sc: float = 1.0, tau_inv: float = 0.2
+) -> np.ndarray:
+    """Exact ZOH discretization of G(s) = tau_sc * s / ((1 + tau_sc * s)(1 + tau_inv * s))
+    for piecewise-constant p(t) = p[k] on ((k-1)*dt, k*dt] with equilibrium initial state
+    p(t) = p[0] for t <= 0, evaluated at discrete nodes t_k = k*dt.
+    """
+    if tau_inv <= 0.0:
+        return np.eye(N) - lpf_matrix(N, dt, tau_sc)
+    if abs(tau_sc - tau_inv) > 1e-9 * max(tau_sc, tau_inv):
+        return (tau_sc / (tau_sc - tau_inv)) * (
+            lpf_matrix(N, dt, tau_inv) - lpf_matrix(N, dt, tau_sc)
+        )
+    tau = tau_sc
+    m = np.arange(N + 1, dtype=float)
+    s = (m * dt / tau) * np.exp(-m * dt / tau)
+    H = np.zeros((N, N), dtype=float)
+    for k in range(1, N):
+        H[k, 0] = -s[k]
+        idx = np.arange(k, 0, -1)
+        H[k, 1 : k + 1] = s[idx] - s[idx - 1]
+    return H
+
+
 def build_sc_operators(
     N: int, dt: float, tau_sc: float = 1.0, tau_inv: float = 0.2
 ) -> Dict[str, Tuple[np.ndarray, np.ndarray]]:
-    """Build exact discrete-time linear operators P_sc_inv and P_sc_raw."""
-    H_sc_lpf = lpf_matrix(N, dt, tau_sc)
-    H_raw = np.eye(N) - H_sc_lpf
-    H_inv = lpf_matrix(N, dt, tau_inv) @ H_raw if tau_inv > 0.0 else H_raw.copy()
+    """Build exact ZOH discrete-time linear operators P_sc_inv and P_sc_raw for Eq. (3)."""
+    H_raw = np.eye(N) - lpf_matrix(N, dt, tau_sc)
+    H_inv = exact_zoh_sc_inv_matrix(N, dt, tau_sc=tau_sc, tau_inv=tau_inv)
     z = np.zeros(N, dtype=float)
     return {"P_sc_inv_kW": (H_inv, z), "P_sc_raw_kW": (H_raw, z)}
 

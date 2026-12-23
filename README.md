@@ -43,12 +43,19 @@ python3 reproduce_table1.py \
 
 ## Expected Headline Output (`W = 3.0 s`, `P_sc^inv`, limit `5.00 kW`)
 
-- `AvgOnly [0, P_rated] UB`: `6.497 kW` (`6.50 kW` -> `VERIFY`)
-- `Theorem 1b (IEC 200 ms, F_rel = F_exact)`: `4.841 kW` (`4.84 kW` -> `CERTIFIED PASS`)
-- `Naive-200ms`: `3.410 kW` (`3.41 kW`)
-- Exact counterexample $p^*(t) \in \mathcal{F}_{\mathrm{meter}}^{\mathrm{exact}}$: `|y(p*)| = 4.841 kW` (`+41.99%` above Naive-200ms)
+Using the exact joint zero-order-hold (ZOH) discretization of the continuous-time transfer function $P_{\mathrm{sc}}^{\mathrm{inv}}(s) = \frac{\tau_{\mathrm{sc}} s}{(1 + \tau_{\mathrm{sc}} s)(1 + \tau_{\mathrm{inv}} s)} P(s)$ (Eq. (3) of the preprint, $\tau_{\mathrm{sc}} = 1.0\text{ s}$, $\tau_{\mathrm{inv}} = 0.2\text{ s}$, unit-step response at $20\text{ ms}$ equal to $0.094202$):
+
+- `AvgOnly [0, P_rated] UB`: `6.561 kW` (`6.56 kW` -> `VERIFY`)
+- `Theorem 1b (IEC 200 ms, F_rel = F_exact)`: `4.889 kW` (`4.89 kW` -> `CERTIFIED PASS`)
+- `Naive-200ms`: `3.443 kW` (`3.44 kW`)
+- Exact counterexample $p^*(t) \in \mathcal{F}_{\mathrm{meter}}^{\mathrm{exact}}$: `|y(p*)| = 4.889 kW` (`+41.98%` above Naive-200ms)
 - Register verification across all 20 windows: `max|AVG| = 2.66e-15 kW`, `max|MIN| = 1.78e-15 kW`, `max|MAX| = 8.88e-16 kW`, `box err = 0.00e+00 kW`
 - Exported files in `--out-dir`: `table1_reproduced.csv`, `p_star_W3s_Psc_inv.csv`, `archive_registers_W3s.csv`, `manifest.json` (plus `york_all_192_audit.csv` with `--all-york`).
+
+## Release Notes
+
+- **`v1.1.0`:** Updated `build_sc_operators` to use the exact joint ZOH discretization of Eq. (3) (`exact_zoh_sc_inv_matrix`, matching `scipy.signal.cont2discrete(..., method='zoh')` to $< 10^{-13}$ for all $\tau_{\mathrm{inv}} \ge 0$, including the confluent limit $\tau_{\mathrm{inv}} = \tau_{\mathrm{sc}}$), replacing the cascaded two-stage ZOH in `v1.0.0`.
+- **`v1.0.0`:** Initial standalone preprint reproducibility release.
 
 ## Integrity Checksums (SHA-256)
 
