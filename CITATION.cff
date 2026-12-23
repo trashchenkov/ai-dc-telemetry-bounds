@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this reproducibility package or its algorithms, please cite it using the metadata below."
+type: software
+title: "ai-dc-telemetry-bounds: Standalone Table I & Two-Level Class A Archive Certification Reproducibility Package"
+authors:
+  - family-names: "Trashchenkov"
+    given-names: "Sergei"
+    email: "trashchenkov@gmail.com"
+    orcid: "https://orcid.org/0000-0001-8786-8336"
+repository-code: "https://github.com/trashchenkov/ai-dc-telemetry-bounds"
+license: MIT
+keywords:
+  - AI data centers
+  - power systems
+  - IEC 61000-4-30 Class A
+  - hybrid energy storage systems
+  - supercapacitor sizing
+  - worst-case certification
+  - reproducibility
+preferred-citation:
+  type: article
+  title: "Guaranteed Sub-Second Certification of AI Data-Center Power Smoothing and Grid Oscillations from Two-Level Power-Quality Archives"
+  authors:
+    - family-names: "Trashchenkov"
+      given-names: "Sergei"
+      email: "trashchenkov@gmail.com"
+      orcid: "https://orcid.org/0000-0001-8786-8336"
+  year: 2026
+  notes: "Preprint"
